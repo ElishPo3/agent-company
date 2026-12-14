@@ -1,0 +1,16 @@
+scenario,mode,repeat,model_version,initial_level,final_level,escalation_reason,agent_count,cache_state,duration_sec,input_tokens,output_tokens,cached_tokens,actual_cost,test_passed,retries,human_interventions,files_reread,source
+S0,A,1,dry-harness (no-llm),N/A,N/A,,1,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S0,B,1,dry-harness (no-llm),Level 2 (Standard Feature),Level 2 (Standard Feature),,7,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S0,C,1,dry-harness (no-llm),0,0,,0,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S1,A,1,dry-harness (no-llm),N/A,N/A,,1,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S1,B,1,dry-harness (no-llm),Level 2 (Standard Feature),Level 2 (Standard Feature),,7,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S1,C,1,dry-harness (no-llm),1,1,,1,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S2,A,1,dry-harness (no-llm),N/A,N/A,,1,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S2,B,1,dry-harness (no-llm),Level 2 (Standard Feature),Level 2 (Standard Feature),,7,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S2,C,1,dry-harness (no-llm),2,2,,3,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S3,A,1,dry-harness (no-llm),N/A,N/A,,1,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S3,B,1,dry-harness (no-llm),Level 2 (Standard Feature),Level 2 (Standard Feature),,7,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S3,C,1,dry-harness (no-llm),3,3,,6,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S4,A,1,dry-harness (no-llm),N/A,N/A,,1,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S4,B,1,dry-harness (no-llm),Level 3 (Enterprise / High-Risk),Level 3 (Enterprise / High-Risk),,14,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe
+S4,C,1,dry-harness (no-llm),4,4,,5,off,0.0,N/A,N/A,N/A,N/A,N/A,0,0,2,dry_harness_probe

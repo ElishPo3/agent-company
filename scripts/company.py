@@ -135,133 +135,211 @@ def cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
-def dispatch_task(prompt: str) -> dict[str, Any]:
-    """Classify task level and select the optimal Agent Company pipeline."""
-    text = prompt.lower()
-
-    # Check specialized single-focus intents first
-    if any(k in text for k in ("sql injection", "xss", "idor", "vulnerability", "security audit", "secret", "owasp", "csrf")):
+def _classify_base(text: str) -> dict[str, Any]:
+    """Classify task into Adaptive Level 0-4 from risk, dependencies, and change scope."""
+    # Level 4 takes strict precedence: even a 1-line permission or migration change is high-risk.
+    l4_signals = (
+        "permission",
+        "rbac",
+        "acl",
+        "auth",
+        "oauth",
+        "jwt",
+        "role rule",
+        "access control",
+        "migration",
+        "migrate",
+        "schema change",
+        "sql injection",
+        "xss",
+        "idor",
+        "csrf",
+        "vulnerability",
+        "security audit",
+        "secret",
+        "owasp",
+        "payment",
+        "stripe",
+        "billing",
+        "delete rule",
+    )
+    if any(k in text for k in l4_signals):
+        agents = ["system-architect", "backend-engineer", "security-auditor", "qa-engineer", "code-reviewer"]
+        if any(k in text for k in ("migration", "migrate", "schema")):
+            agents.insert(1, "data-db-engineer")
         return {
-            "level": "Level 2 (Security Focus)",
+            "level_num": 4,
+            "level": "Level 4 (High-Risk / Security / Migration)",
             "primary_skill": "security-gate",
-            "agents": ["security-auditor", "backend-engineer", "qa-engineer"],
-            "rationale": "Security risk or vulnerability audit requested.",
+            "agents": agents,
+            "parallel_allowed": False,
+            "risk_flags": ["high-risk", "requires-approval", "requires-rollback-plan"],
+            "rationale": "High risk (permissions, auth, migration, or security): requires risk review, rollback plan, and broad verification.",
         }
 
-    if any(k in text for k in ("slow", "latency", "n+1", "bundle size", "memory leak", "optimize performance", "benchmark", "profiling")):
+    # Level 3: independent multi-layer (UI + server) or multi-module split work
+    l3_signals = (
+        "frontend and backend",
+        "ui and server",
+        "ui and api",
+        "client and server",
+        "full-stack",
+        "from scratch",
+        "multi-tenant",
+        "architecture",
+        "independent interface and server",
+    )
+    if any(k in text for k in l3_signals) or (
+        any(k in text for k in ("frontend", "ui", "component", "page"))
+        and any(k in text for k in ("backend", "api", "server", "endpoint", "database"))
+    ):
         return {
-            "level": "Level 2 (Performance Focus)",
+            "level_num": 3,
+            "level": "Level 3 (Parallel Multi-Layer)",
+            "primary_skill": "spec-to-delivery",
+            "agents": [
+                "ceo-orchestrator",
+                "system-architect",
+                "backend-engineer",
+                "frontend-engineer",
+                "qa-engineer",
+                "code-reviewer",
+            ],
+            "parallel_allowed": True,
+            "risk_flags": ["cross-layer-dependencies", "include-coordination-cost"],
+            "rationale": "Independent UI and server changes: define contract, split parallel work, and verify integrated result.",
+        }
+
+    # Level 0: pure question / explanation / single-fact lookup with no edit intent
+    edit_verbs = ("add", "create", "fix", "change", "update", "modify", "implement", "build", "remove", "delete", "refactor", "write", "optimize")
+    question_starts = ("what ", "why ", "how ", "where ", "explain ", "summarize ", "show ", "list ", "describe ")
+    if (text.strip().endswith("?") or text.startswith(question_starts)) and not any(v in text for v in edit_verbs):
+        return {
+            "level_num": 0,
+            "level": "Level 0 (Direct Answer)",
             "primary_skill": "context-hygiene",
-            "agents": ["performance-optimizer", "data-db-engineer", "qa-engineer"],
-            "rationale": "Performance bottleneck or optimization requested.",
+            "agents": [],
+            "parallel_allowed": False,
+            "risk_flags": [],
+            "rationale": "Question answerable from existing context or a single targeted fact lookup; zero subagents needed.",
         }
 
-    if any(k in text for k in ("seo", "sitemap", "meta tags", "open graph", "landing copy", "conversion", "analytics event")):
+    # Level 1: low-risk isolated tweak (button color, typo, label, single doc, SEO tag)
+    if any(k in text for k in ("seo", "sitemap", "meta tags", "open graph", "landing copy", "analytics event")):
         return {
-            "level": "Level 1 (Growth / SEO)",
+            "level_num": 1,
+            "level": "Level 1 (Isolated Growth/SEO)",
             "primary_skill": "company-dispatch",
-            "agents": ["growth-seo-strategist", "frontend-engineer"],
-            "rationale": "SEO, metadata, or growth funnel task.",
+            "agents": ["growth-seo-strategist"],
+            "parallel_allowed": False,
+            "risk_flags": [],
+            "rationale": "Isolated SEO/metadata update with targeted verification.",
         }
 
     if any(k in text for k in ("readme", "changelog", "api docs", "documentation", "onboarding guide")):
         return {
-            "level": "Level 1 (Documentation)",
+            "level_num": 1,
+            "level": "Level 1 (Isolated Docs)",
             "primary_skill": "company-dispatch",
-            "agents": ["tech-writer", "code-reviewer"],
-            "rationale": "Documentation task scoped to tech-writer.",
+            "agents": ["tech-writer"],
+            "parallel_allowed": False,
+            "risk_flags": [],
+            "rationale": "Isolated documentation change verified against code.",
         }
 
-    if any(k in text for k in ("typo", "rename variable", "fix label", "small css", "one-line", "1-line")):
+    if any(k in text for k in ("button color", "color", "typo", "rename variable", "fix label", "small css", "padding", "copy tweak")):
+        specialist = "frontend-engineer" if any(k in text for k in ("button", "color", "css", "ui", "label", "padding")) else "backend-engineer"
         return {
-            "level": "Level 1 (Fast-Track)",
+            "level_num": 1,
+            "level": "Level 1 (Isolated Tweak)",
             "primary_skill": "company-dispatch",
-            "agents": ["frontend-engineer" if "css" in text or "ui" in text else "backend-engineer", "code-reviewer"],
-            "rationale": "Small isolated change; skip PM/Architect overhead.",
+            "agents": [specialist],
+            "parallel_allowed": False,
+            "risk_flags": [],
+            "rationale": "Low-risk isolated edit; single specialist implements and runs targeted check.",
+        }
+
+    # Level 2: bounded feature, bug triage, refactor, or performance tuning
+    if any(k in text for k in ("slow", "latency", "n+1", "bundle size", "memory leak", "optimize performance", "benchmark", "profiling")):
+        return {
+            "level_num": 2,
+            "level": "Level 2 (Performance Tuning)",
+            "primary_skill": "context-hygiene",
+            "agents": ["performance-optimizer", "qa-engineer"],
+            "parallel_allowed": False,
+            "risk_flags": ["benchmark-required"],
+            "rationale": "Bounded performance optimization requiring measurement and regression check.",
         }
 
     if any(k in text for k in ("bug", "crash", "failing test", "500 error", "exception", "traceback", "broken", "regression")):
         return {
+            "level_num": 2,
             "level": "Level 2 (Incident Debug)",
             "primary_skill": "incident-debug",
-            "agents": ["deep-researcher", "backend-engineer", "qa-engineer", "code-reviewer"],
-            "rationale": "Bug/regression requires reproduction first and regression test.",
+            "agents": ["deep-researcher", "backend-engineer", "qa-engineer"],
+            "parallel_allowed": False,
+            "risk_flags": ["regression-test-required"],
+            "rationale": "Bug fix requires deterministic reproduction and regression test.",
         }
 
     if any(k in text for k in ("refactor", "dead code", "clean up", "simplify module", "tech debt")):
         return {
+            "level_num": 2,
             "level": "Level 2 (Refactoring)",
             "primary_skill": "company-dispatch",
-            "agents": ["deep-researcher", "refactoring-specialist", "qa-engineer", "code-reviewer"],
-            "rationale": "Refactoring requires behavior preservation checks.",
-        }
-
-    is_enterprise = any(
-        k in text
-        for k in (
-            "payment",
-            "stripe",
-            "billing",
-            "auth",
-            "oauth",
-            "rbac",
-            "multi-tenant",
-            "architecture",
-            "from scratch",
-            "full-stack",
-            "platform",
-            "microservice",
-        )
-    )
-    if is_enterprise:
-        agents = [
-            "ceo-orchestrator",
-            "deep-researcher",
-            "business-analyst",
-            "product-manager",
-            "system-architect",
-            "ui-ux-designer",
-            "data-db-engineer",
-            "backend-engineer",
-            "frontend-engineer",
-            "qa-engineer",
-            "security-auditor",
-            "code-reviewer",
-            "devops-sre",
-            "tech-writer",
-        ]
-        return {
-            "level": "Level 3 (Enterprise / High-Risk)",
-            "primary_skill": "spec-to-delivery",
-            "agents": agents,
-            "rationale": "High-risk or greenfield scope requires full pipeline and security gate.",
+            "agents": ["refactoring-specialist", "qa-engineer"],
+            "parallel_allowed": False,
+            "risk_flags": ["behavior-preservation"],
+            "rationale": "Bounded refactoring verified against existing test suite.",
         }
 
     return {
+        "level_num": 2,
         "level": "Level 2 (Standard Feature)",
         "primary_skill": "spec-to-delivery",
-        "agents": [
-            "ceo-orchestrator",
-            "product-manager",
-            "system-architect",
-            "backend-engineer",
-            "frontend-engineer",
-            "qa-engineer",
-            "code-reviewer",
-        ],
-        "rationale": "Multi-step feature delivery across design, build, test, and review.",
+        "agents": ["product-manager", "backend-engineer", "qa-engineer"],
+        "parallel_allowed": False,
+        "risk_flags": ["edge-case-tests"],
+        "rationale": "Scoped feature (e.g., list filter): short plan, implementation, and edge-case tests.",
     }
 
 
+def dispatch_task(prompt: str, risk_signal: str = "") -> dict[str, Any]:
+    """Classify task level (0-4) and apply dynamic escalation if new risk_signal arises."""
+    base = _classify_base(prompt.lower())
+    initial_level = base["level_num"]
+
+    if risk_signal.strip():
+        escalated_plan = _classify_base(f"{prompt} {risk_signal}".lower())
+        if escalated_plan["level_num"] > initial_level:
+            escalated_plan["initial_level"] = initial_level
+            escalated_plan["final_level"] = escalated_plan["level_num"]
+            escalated_plan["escalated"] = True
+            escalated_plan["escalation_reason"] = risk_signal.strip()
+            return escalated_plan
+
+    base["initial_level"] = initial_level
+    base["final_level"] = initial_level
+    base["escalated"] = False
+    base["escalation_reason"] = ""
+    return base
+
+
 def cmd_dispatch(args: argparse.Namespace) -> int:
-    result = dispatch_task(args.task)
+    result = dispatch_task(args.task, risk_signal=args.risk_signal)
     if args.json:
         print(json.dumps(result, indent=2))
     else:
-        print(f"Level:   {result['level']}")
-        print(f"Skill:   {result['primary_skill']}")
-        print(f"Agents:  {' -> '.join(result['agents'])}")
-        print(f"Reason:  {result['rationale']}")
+        lvl_note = (
+            f"{result['initial_level']} -> {result['final_level']} ({result['escalation_reason']})"
+            if result["escalated"]
+            else f"{result['final_level']}"
+        )
+        print(f"Level:    {result['level']} [Adaptive: {lvl_note}]")
+        print(f"Skill:    {result['primary_skill']}")
+        print(f"Parallel: {result['parallel_allowed']}")
+        print(f"Agents:   {' -> '.join(result['agents']) if result['agents'] else 'direct-answer (0 subagents)'}")
+        print(f"Reason:   {result['rationale']}")
     return 0
 
 
@@ -273,21 +351,29 @@ def cmd_handoff(args: argparse.Namespace) -> int:
 
     files_val = args.files or "none - read-only"
     decisions_lines = "\n".join(f"  - {d.strip()}" for d in (args.decisions or "None recorded").split(";") if d.strip())
+    level_str = f"{args.initial_level} -> {args.final_level}" if args.initial_level != args.final_level else str(args.final_level)
     packet = "\n".join(
         [
             f"## Handoff: {args.from_role} -> {args.to_role}",
             f"- **Timestamp:** {now}",
-            f"- **Task:** {args.task}",
+            f"- **Level:** {level_str}",
+            f"- **Goal:** {args.task}",
             f"- **Status:** {args.status}",
-            f"- **Files Touched:** {files_val}",
+            f"- **Acceptance Criteria:** {args.criteria or 'See referenced spec/tests'}",
+            f"- **Last Decision Rationale:** {args.rationale or 'Aligned with project profile'}",
+            f"- **Modified Files:** {files_val}",
             "- **Decisions / Findings:**",
             decisions_lines,
-            f"- **Verification:** {args.verify or 'pending'}",
+            f"- **Known Issue:** {args.known_issue or 'none'}",
+            f"- **Test Command / Verification:** {args.verify or 'pending'}",
             f"- **Next Action:** {args.next_action}",
+            f"- **Reference Files:** {args.refs or 'none'}",
             f"- **Blockers / Open Questions:** {args.blockers or 'none'}",
             "",
         ]
     )
+    approx_tokens = max(1, int(len(packet.split()) * 1.3))
+    packet += f"<!-- handoff_approx_tokens: {approx_tokens} -->\n"
 
     latest = company_dir / "handoffs" / "latest.md"
     latest.write_text(packet, encoding="utf-8")
@@ -498,17 +584,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_status.add_argument("--project", default=".", help="Target project directory")
     p_status.set_defaults(func=cmd_status)
 
-    p_disp = sub.add_parser("dispatch", help="Classify task and recommend agent pipeline")
+    p_disp = sub.add_parser("dispatch", help="Classify task (Level 0-4) and recommend agent pipeline")
     p_disp.add_argument("task", help="Task description")
+    p_disp.add_argument("--risk-signal", default="", help="Newly discovered risk/dependency to test escalation")
     p_disp.add_argument("--json", action="store_true", help="Output JSON")
     p_disp.set_defaults(func=cmd_dispatch)
 
-    p_ho = sub.add_parser("handoff", help="Write standardized handoff packet to .company/handoffs/")
+    p_ho = sub.add_parser("handoff", help="Write standardized 300-500 token handoff packet to .company/handoffs/")
     p_ho.add_argument("--project", default=".", help="Target project directory")
     p_ho.add_argument("--from", dest="from_role", required=True)
     p_ho.add_argument("--to", dest="to_role", required=True)
     p_ho.add_argument("--task", required=True)
     p_ho.add_argument("--status", default="ready", choices=["ready", "blocked", "needs-review"])
+    p_ho.add_argument("--initial-level", type=int, default=2)
+    p_ho.add_argument("--final-level", type=int, default=2)
+    p_ho.add_argument("--criteria", default="")
+    p_ho.add_argument("--rationale", default="")
+    p_ho.add_argument("--known-issue", default="")
+    p_ho.add_argument("--refs", default="")
     p_ho.add_argument("--files", default="")
     p_ho.add_argument("--decisions", default="")
     p_ho.add_argument("--verify", default="")

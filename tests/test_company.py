@@ -124,6 +124,20 @@ class TestAgentCompany(unittest.TestCase):
         passed, total = routing_evals.run_evals()
         self.assertEqual(passed, total)
 
+    def test_adaptive_levels_and_escalation(self) -> None:
+        l0 = company.dispatch_task("What does list_tasks return by default?")
+        self.assertEqual(l0["final_level"], 0)
+        self.assertEqual(l0["agents"], [])
+
+        l4_one_liner = company.dispatch_task("One-line update to delete permission rule")
+        self.assertEqual(l4_one_liner["final_level"], 4)
+        self.assertIn("security-auditor", l4_one_liner["agents"])
+
+        esc = company.dispatch_task("Fix label typo", risk_signal="Touches auth permission rule")
+        self.assertTrue(esc["escalated"])
+        self.assertEqual(esc["initial_level"], 1)
+        self.assertEqual(esc["final_level"], 4)
+
 
 if __name__ == "__main__":
     unittest.main()

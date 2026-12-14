@@ -1,0 +1,602 @@
+{
+  "generated_at": "2026-12-14T14:06:26.882017+00:00",
+  "v11_baseline_commit": "f0bbdd73cc2e17926ba5a659dfc288dc0e51a90d",
+  "runs": [
+    {
+      "scenario": "S0",
+      "mode": "A",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "N/A",
+      "final_level": "N/A",
+      "escalation_reason": "",
+      "agent_count": 1,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S0",
+      "mode": "B",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "Level 2 (Standard Feature)",
+      "final_level": "Level 2 (Standard Feature)",
+      "escalation_reason": "",
+      "agent_count": 7,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S0",
+      "mode": "C",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": 0,
+      "final_level": 0,
+      "escalation_reason": "",
+      "agent_count": 0,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S1",
+      "mode": "A",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "N/A",
+      "final_level": "N/A",
+      "escalation_reason": "",
+      "agent_count": 1,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S1",
+      "mode": "B",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "Level 2 (Standard Feature)",
+      "final_level": "Level 2 (Standard Feature)",
+      "escalation_reason": "",
+      "agent_count": 7,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S1",
+      "mode": "C",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": 1,
+      "final_level": 1,
+      "escalation_reason": "",
+      "agent_count": 1,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S2",
+      "mode": "A",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "N/A",
+      "final_level": "N/A",
+      "escalation_reason": "",
+      "agent_count": 1,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S2",
+      "mode": "B",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "Level 2 (Standard Feature)",
+      "final_level": "Level 2 (Standard Feature)",
+      "escalation_reason": "",
+      "agent_count": 7,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S2",
+      "mode": "C",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": 2,
+      "final_level": 2,
+      "escalation_reason": "",
+      "agent_count": 3,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S3",
+      "mode": "A",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "N/A",
+      "final_level": "N/A",
+      "escalation_reason": "",
+      "agent_count": 1,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S3",
+      "mode": "B",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "Level 2 (Standard Feature)",
+      "final_level": "Level 2 (Standard Feature)",
+      "escalation_reason": "",
+      "agent_count": 7,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S3",
+      "mode": "C",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": 3,
+      "final_level": 3,
+      "escalation_reason": "",
+      "agent_count": 6,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S4",
+      "mode": "A",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "N/A",
+      "final_level": "N/A",
+      "escalation_reason": "",
+      "agent_count": 1,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S4",
+      "mode": "B",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": "Level 3 (Enterprise / High-Risk)",
+      "final_level": "Level 3 (Enterprise / High-Risk)",
+      "escalation_reason": "",
+      "agent_count": 14,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    },
+    {
+      "scenario": "S4",
+      "mode": "C",
+      "repeat": 1,
+      "model_version": "dry-harness (no-llm)",
+      "initial_level": 4,
+      "final_level": 4,
+      "escalation_reason": "",
+      "agent_count": 5,
+      "cache_state": "off",
+      "duration_sec": 0.0,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": "N/A",
+      "retries": 0,
+      "human_interventions": 0,
+      "files_reread": 2,
+      "source": "dry_harness_probe"
+    }
+  ],
+  "summary": {
+    "groups": {
+      "S0:A": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S0:B": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S0:C": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S1:A": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S1:B": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S1:C": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S2:A": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S2:B": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S2:C": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S3:A": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S3:B": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S3:C": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S4:A": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S4:B": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S4:C": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      }
+    },
+    "comparisons": {
+      "S0": {
+        "token_savings_C_vs_B": "N/A",
+        "token_savings_C_vs_A": "N/A"
+      },
+      "S1": {
+        "token_savings_C_vs_B": "N/A",
+        "token_savings_C_vs_A": "N/A"
+      },
+      "S2": {
+        "token_savings_C_vs_B": "N/A",
+        "token_savings_C_vs_A": "N/A"
+      },
+      "S3": {
+        "token_savings_C_vs_B": "N/A",
+        "token_savings_C_vs_A": "N/A"
+      },
+      "S4": {
+        "token_savings_C_vs_B": "N/A",
+        "token_savings_C_vs_A": "N/A"
+      }
+    }
+  }
+}

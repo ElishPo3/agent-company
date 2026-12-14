@@ -1,0 +1,130 @@
+{
+  "generated_at": "2026-12-14T14:06:43.107361+00:00",
+  "v11_baseline_commit": "f0bbdd73cc2e17926ba5a659dfc288dc0e51a90d",
+  "runs": [
+    {
+      "scenario": "S0",
+      "mode": "A",
+      "repeat": 1,
+      "model_version": "claude-cli (blocked)",
+      "initial_level": "N/A",
+      "final_level": "N/A",
+      "escalation_reason": "",
+      "agent_count": 1,
+      "cache_state": "off",
+      "duration_sec": 5.45,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": false,
+      "retries": 0,
+      "human_interventions": 1,
+      "files_reread": 2,
+      "source": "blocked:Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs"
+    },
+    {
+      "scenario": "S0",
+      "mode": "B",
+      "repeat": 1,
+      "model_version": "claude-cli (blocked)",
+      "initial_level": "Level 2 (Standard Feature)",
+      "final_level": "Level 2 (Standard Feature)",
+      "escalation_reason": "",
+      "agent_count": 7,
+      "cache_state": "off",
+      "duration_sec": 5.298,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": false,
+      "retries": 0,
+      "human_interventions": 1,
+      "files_reread": 2,
+      "source": "blocked:Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs"
+    },
+    {
+      "scenario": "S0",
+      "mode": "C",
+      "repeat": 1,
+      "model_version": "claude-cli (blocked)",
+      "initial_level": 0,
+      "final_level": 0,
+      "escalation_reason": "",
+      "agent_count": 0,
+      "cache_state": "off",
+      "duration_sec": 5.263,
+      "input_tokens": "N/A",
+      "output_tokens": "N/A",
+      "cached_tokens": "N/A",
+      "actual_cost": "N/A",
+      "test_passed": false,
+      "retries": 0,
+      "human_interventions": 1,
+      "files_reread": 2,
+      "source": "blocked:Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs"
+    }
+  ],
+  "summary": {
+    "groups": {
+      "S0:A": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 5.45,
+          "min": 5.45,
+          "max": 5.45
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S0:B": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 5.298,
+          "min": 5.298,
+          "max": 5.298
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      },
+      "S0:C": {
+        "runs": 1,
+        "passed": 0,
+        "pass_rate": "0/1 (0.0%)",
+        "duration_sec": {
+          "median": 5.263,
+          "min": 5.263,
+          "max": 5.263
+        },
+        "total_tokens": {
+          "median": "N/A",
+          "min": "N/A",
+          "max": "N/A"
+        },
+        "files_reread_median": 2,
+        "cost_per_successful_run": "N/A"
+      }
+    },
+    "comparisons": {
+      "S0": {
+        "token_savings_C_vs_B": "N/A",
+        "token_savings_C_vs_A": "N/A"
+      }
+    }
+  }
+}

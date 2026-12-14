@@ -22,3 +22,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run routing evals
         run: python evals/routing_evals.py
+      - name: Run sandbox baseline tests and dry benchmark probe
+        run: |
+          python benchmarks/sandbox_app/tests/test_app.py
+          python benchmarks/run_benchmark.py --mode all --scenario all --repeats 1 --runner dry --cache off --tag ci_smoke

@@ -1,22 +1,21 @@
 ---
 name: company-dispatch
-description: Use this skill when starting any non-trivial user request to classify task size (Level 1, 2, or 3), select the minimum effective agent roster, and coordinate parallel execution.
+description: Use this skill when starting any user request to select Adaptive Level 0-4 from risk, dependencies, and change scope, handle dynamic escalation, and minimize coordination waste.
 ---
 
-# Company Dispatch & Triage SOP
+# Adaptive Company Dispatch SOP (Levels 0–4)
 
-## Step 1: Classify Task Level
-- **Level 1 (Fast-Track):** 1–2 files, clear fix or small change. Assign **1 specialist** (`backend-engineer`, `frontend-engineer`, etc.) + `code-reviewer`. Do not spin up PM or Architect.
-- **Level 2 (Standard Feature):** Multi-file feature or API + UI change. Sequence:
-  1. `product-manager` (brief acceptance criteria)
-  2. `system-architect` (contracts & file plan)
-  3. Parallel: `backend-engineer` + `frontend-engineer` (+ `data-db-engineer` if schema changes)
-  4. `qa-engineer` (tests & execution)
-  5. `code-reviewer` (final diff gate)
-- **Level 3 (Enterprise / High-Risk):** Auth, payments, core architecture, or major greenfield system. Add `deep-researcher` + `business-analyst` upfront, `ui-ux-designer` before UI build, and `security-auditor` + `devops-sre` + `tech-writer` before release.
+Classify every request by **risk, dependencies, and blast radius** (not raw line count):
 
-## Step 2: Parallelize Safe Work
-Run independent read-only investigations (`deep-researcher`, `business-analyst`, `security-auditor`) or independent module builds (`backend-engineer` + `frontend-engineer` once contract is locked) concurrently.
+| Level | When to Use | Agents & Execution |
+| :--- | :--- | :--- |
+| **0** | Answerable from existing context or single lookup | **0 subagents.** Answer directly; verify only missing facts. |
+| **1** | Low-risk isolated tweak (e.g., button color, copy) | **1 specialist** (`frontend-engineer` or `backend-engineer`) + targeted check. |
+| **2** | Standard scoped feature (e.g., add filter + edge cases) | Short plan -> 1 specialist -> `qa-engineer` / edge-case tests. |
+| **3** | Independent UI + server changes | Split only when independent & authorized (`system-architect` contract -> parallel `backend-engineer` + `frontend-engineer` -> `qa-engineer` integration). |
+| **4** | Permission rules, auth, payments, or data migrations | `system-architect` + owner + `security-auditor` + `qa-engineer` (risks, approvals, rollback plan, broad regression suite). |
 
-## Step 3: Update Company Board
-For Level 2/3 tasks, track status in `.company/board.md` so any AI platform (Antigravity, Claude Code, or Codex) can resume seamlessly.
+## Dynamic Escalation & Guardrails
+- Always record `initial_level` -> `final_level` and `escalation_reason` if mid-task discoveries reveal higher risk or tighter coupling.
+- Never bypass safety checks or project tests at any level.
+- Only run parallel agents when subtasks are genuinely independent and add coordination overhead to total budget awareness.

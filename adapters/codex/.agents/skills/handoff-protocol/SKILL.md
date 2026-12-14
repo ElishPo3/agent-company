@@ -1,26 +1,24 @@
 ---
 name: handoff-protocol
-description: Use this skill when passing work from one Agent Company role to another or saving session state in .company/handoffs/ for cross-AI continuity.
+description: Use this skill when passing work between Agent Company roles or saving a 300-500 token cross-AI handoff packet in .company/handoffs/latest.md.
 ---
 
-# Inter-Agent Handoff Protocol
+# Inter-Agent & Cross-AI Handoff Protocol
 
-Never dump raw terminal logs or full file contents into a handoff. Keep every handoff packet concise (under 20 lines) using this exact template:
+Target **300–500 tokens** for the brief handoff note. If critical details exceed that budget, summarize the decision and point to the exact file path.
 
 ```markdown
 ## Handoff: <from-role> -> <to-role>
-- **Task:** <1-sentence goal>
-- **Status:** ready | blocked | needs-review
-- **Files Touched:** `<path1>`, `<path2>` (or `none - read-only`)
-- **Decisions / Findings:**
-  - <key fact or contract decision>
-- **Verification:** `<command>` -> `<exact pass/fail summary>`
-- **Next Action:** <exact instruction for receiving role>
-- **Blockers / Open Questions:** <none or specific blocker>
+- **Goal:** <1-sentence objective>
+- **Level:** <initial_level> -> <final_level> (reason if escalated)
+- **Acceptance Criteria:** <concise pass criteria or spec path>
+- **Last Decision Rationale:** <why the chosen approach was picked>
+- **Modified Files:** `<path1>`, `<path2>` (or `none - read-only`)
+- **Known Issue:** <expected failing test or open bug>
+- **Test Command:** `<exact command>` -> `<observed result>`
+- **Next Action:** <exact next step for receiving agent>
+- **Reference Files:** `<spec/log paths if extra context needed>`
 ```
 
 ## Cross-AI Continuity Rule
-When pausing or switching between Antigravity, Claude Code, and Codex CLI on a multi-step project:
-1. Save the latest packet to `.company/handoffs/latest.md`.
-2. Update `.company/board.md` with checked/unchecked items.
-3. In the next AI tool, start by reading `.company/board.md` and `.company/handoffs/latest.md`.
+Save the latest packet to `.company/handoffs/latest.md` and update `.company/board.md` so Antigravity, Claude Code, or Codex CLI can resume without extra human explanation.

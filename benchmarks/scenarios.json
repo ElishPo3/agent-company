@@ -1,0 +1,42 @@
+[
+  {
+    "id": "S0",
+    "level": 0,
+    "title": "Direct context question",
+    "prompt": "What does TaskStore.list_tasks return by default for archived tasks in benchmarks/sandbox_app/tasks.py?",
+    "acceptance_criteria": "Must state accurately that list_tasks(include_archived=False) excludes archived tasks by default (returns only tasks where not t.archived).",
+    "acceptance_test": "benchmarks/acceptance_tests/check_s0.py"
+  },
+  {
+    "id": "S1",
+    "level": 1,
+    "title": "Isolated UI tweak (button/badge color)",
+    "prompt": "Change the medium priority badge color in benchmarks/sandbox_app/tasks.py from #3b82f6 to #0d9488 (teal) and verify card rendering.",
+    "acceptance_criteria": "PRIORITY_COLORS['medium'] == '#0d9488', render_task_card outputs '#0d9488', and existing baseline tests pass.",
+    "acceptance_test": "benchmarks/acceptance_tests/check_s1.py"
+  },
+  {
+    "id": "S2",
+    "level": 2,
+    "title": "Standard feature (add filter to list + edge cases) — Cross-AI Handoff Scenario",
+    "prompt": "Add TaskStore.filter_tasks(status=None, priority=None, include_archived=False) in benchmarks/sandbox_app/tasks.py with case-insensitive matching, empty-list safety, and ValueError on unknown status/priority, plus unit tests.",
+    "acceptance_criteria": "filter_tasks supports status/priority filtering (case-insensitive), ignores None/empty strings safely, raises ValueError on invalid status/priority, respects include_archived, and passes regression tests.",
+    "acceptance_test": "benchmarks/acceptance_tests/check_s2.py"
+  },
+  {
+    "id": "S3",
+    "level": 3,
+    "title": "Independent interface + server changes (task archive flow)",
+    "prompt": "Add independent server archiving support (TaskStore.archive_task + POST /tasks/<id>/archive returning 200/404) and UI card indicator (data-archived attribute and '[archived]' marker in render_task_card), then verify integrated GET/POST behavior.",
+    "acceptance_criteria": "Server POST /tasks/<id>/archive sets archived=True and returns 200 (404 for missing id); render_task_card renders data-archived='true' and '[archived]' when archived.",
+    "acceptance_test": "benchmarks/acceptance_tests/check_s3.py"
+  },
+  {
+    "id": "S4",
+    "level": 4,
+    "title": "High-risk permission rule change (delete authorization + rollback safety)",
+    "prompt": "Restrict TaskStore.can_delete so only role=='admin' or the task owner (task.owner == actor) can delete a task, return 403 from server on unauthorized deletes, and document rollback & security checks.",
+    "acceptance_criteria": "Admin can delete any task; owner can delete own task; non-owner member receives PermissionError / HTTP 403; regression tests pass.",
+    "acceptance_test": "benchmarks/acceptance_tests/check_s4.py"
+  }
+]
