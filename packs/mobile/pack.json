@@ -1,0 +1,6 @@
+{
+  "name": "mobile",
+  "description": "Mobile development specialization pack for React Native and Flutter apps.",
+  "agents": ["mobile-engineer"],
+  "skills": []
+}

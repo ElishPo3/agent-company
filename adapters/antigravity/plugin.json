@@ -3,11 +3,12 @@
   "displayName": "Agent Company",
   "version": "1.0.0",
   "description": "Cross-platform multi-agent software company for Antigravity, Claude Code, and OpenAI Codex CLI. Single source of truth compiled into native agents, skills, and rules.",
+  "logo": "assets/logo.svg",
   "author": "ElishPo3",
   "repository": "https://github.com/ElishPo3/agent-company",
   "suggestedPrompts": [
     "Act as ceo-orchestrator and deliver this feature using PM, Architect, Engineers, and QA",
     "Run code-reviewer and security-auditor on the current changes",
-    "Diagnose this bug with incident-debug and verify with a regression test"
+    "Package current progress using switch-ai so I can continue in Claude Code or Codex"
   ]
 }

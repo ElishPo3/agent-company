@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate canonical Agent Company definitions and generated platform adapters."""
+"""Validate canonical Agent Company definitions, packs, profiles, hooks, and generated adapters."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sync import ADAPTERS_DIR, CORE_DIR, load_agents, load_company_config, load_skills, parse_frontmatter
+from sync import ADAPTERS_DIR, CORE_DIR, load_agents, load_company_config, load_packs, load_skills, parse_frontmatter
 
 REQUIRED_AGENT_FIELDS = {
     "name",
@@ -27,6 +27,7 @@ def validate() -> list[str]:
     config = load_company_config()
     agents = load_agents()
     skills = load_skills()
+    packs = load_packs()
 
     if not agents:
         errors.append("No agents found under core/agents/")
@@ -36,21 +37,24 @@ def validate() -> list[str]:
     valid_profiles = set(config["platforms"]["claude"]["tools_profiles"].keys())
     seen_names: set[str] = set()
 
-    for agent in agents:
+    # Include pack agent names in collaborator resolution scope after uniqueness check
+    all_agents = list(agents)
+    for pack in packs:
+        all_agents.extend(pack["agents"])
+
+    for agent in all_agents:
         m = agent["meta"]
         path = agent["path"]
         missing = REQUIRED_AGENT_FIELDS - set(m.keys())
         if missing:
             errors.append(f"{path}: missing required fields: {sorted(missing)}")
             continue
-
         name = m["name"]
         if name != path.stem:
             errors.append(f"{path}: frontmatter name '{name}' does not match filename '{path.stem}'")
         if name in seen_names:
             errors.append(f"{path}: duplicate agent name '{name}'")
         seen_names.add(name)
-
         if m["reasoning_tier"] not in valid_tiers:
             errors.append(f"{path}: invalid reasoning_tier '{m['reasoning_tier']}'")
         if m["tools_profile"] not in valid_profiles:
@@ -58,7 +62,7 @@ def validate() -> list[str]:
         if not agent["body"].strip():
             errors.append(f"{path}: empty system prompt body")
 
-    for agent in agents:
+    for agent in all_agents:
         m = agent["meta"]
         for peer in m.get("collaborates_with", []):
             if peer not in seen_names:
@@ -67,7 +71,25 @@ def validate() -> list[str]:
         if reports_to not in seen_names and reports_to != "user":
             errors.append(f"{agent['path']}: unknown reports_to '{reports_to}'")
 
-    for skill_dir in skills:
+    # Validate profiles.json
+    profiles_file = CORE_DIR / "profiles.json"
+    if not profiles_file.exists():
+        errors.append("Missing core/profiles.json")
+    else:
+        profiles = json.loads(profiles_file.read_text(encoding="utf-8"))
+        core_names = {a["meta"]["name"] for a in agents}
+        for prof_name, prof_cfg in profiles.items():
+            prof_agents = prof_cfg.get("agents")
+            if isinstance(prof_agents, list):
+                unknown = set(prof_agents) - core_names
+                if unknown:
+                    errors.append(f"profiles.json '{prof_name}' references unknown core agents: {sorted(unknown)}")
+
+    all_skills = list(skills)
+    for pack in packs:
+        all_skills.extend(pack["skills"])
+
+    for skill_dir in all_skills:
         skill_md = skill_dir / "SKILL.md"
         meta, body = parse_frontmatter(skill_md.read_text(encoding="utf-8"), str(skill_md))
         if meta.get("name") != skill_dir.name:
@@ -87,11 +109,16 @@ def validate() -> list[str]:
         if size > max_bytes:
             errors.append(f"Antigravity rules/AGENTS.md is {size} bytes (exceeds {max_bytes})")
 
-    ag_plugin = ADAPTERS_DIR / "antigravity" / "plugin.json"
-    if not ag_plugin.exists():
-        errors.append("Missing adapters/antigravity/plugin.json")
-    else:
-        json.loads(ag_plugin.read_text(encoding="utf-8"))
+    for json_file in (
+        ADAPTERS_DIR / "antigravity" / "plugin.json",
+        ADAPTERS_DIR / "antigravity" / "hooks.json",
+        ADAPTERS_DIR / "claude" / ".claude" / "settings.json",
+        ADAPTERS_DIR / "claude" / ".claude-plugin" / "plugin.json",
+    ):
+        if not json_file.exists():
+            errors.append(f"Missing generated JSON file: {json_file}")
+        else:
+            json.loads(json_file.read_text(encoding="utf-8"))
 
     claude_md = ADAPTERS_DIR / "claude" / "CLAUDE.md"
     if not claude_md.exists():
@@ -101,7 +128,8 @@ def validate() -> list[str]:
         if line_count > 100:
             errors.append(f"Claude CLAUDE.md has {line_count} lines (should stay <= 100)")
 
-    for name in seen_names:
+    for agent in agents:
+        name = agent["meta"]["name"]
         if not (ADAPTERS_DIR / "antigravity" / "agents" / f"{name}.md").exists():
             errors.append(f"Missing Antigravity agent: {name}.md")
         if not (ADAPTERS_DIR / "claude" / ".claude" / "agents" / f"{name}.md").exists():
@@ -136,7 +164,8 @@ def main() -> int:
         return 1
     agents = load_agents()
     skills = load_skills()
-    print(f"Validation PASSED: {len(agents)} agents, {len(skills)} skills, all 3 adapters verified.")
+    packs = load_packs()
+    print(f"Validation PASSED: {len(agents)} core agents, {len(skills)} core skills, {len(packs)} packs, all 3 adapters verified.")
     return 0
 
 

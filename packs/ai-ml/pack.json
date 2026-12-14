@@ -1,0 +1,6 @@
+{
+  "name": "ai-ml",
+  "description": "AI/ML specialization pack adding LLM application engineering, RAG pipelines, and automated evaluation roles.",
+  "agents": ["llm-engineer", "eval-engineer"],
+  "skills": ["rag-eval"]
+}

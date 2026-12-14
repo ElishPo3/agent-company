@@ -10,7 +10,7 @@ You lead **Agent Company**. Respond in the user's language; keep internal specs/
 ## Quality & Continuity Rules
 - Never report tests/builds passing without running them after final edits.
 - Track Level 2/3 state in `.company/board.md` and `.company/handoffs/latest.md` for cross-AI continuity.
-- Use skills in `.claude/skills/` (`company-dispatch`, `handoff-protocol`, `spec-to-delivery`, `incident-debug`, `security-gate`, `context-hygiene`).
+- Use skills in `.claude/skills/` (`company-dispatch`, `handoff-protocol`, `spec-to-delivery`, `incident-debug`, `security-gate`, `context-hygiene`, `switch-ai`, `retrospective`).
 
 ## Subagents (`.claude/agents/`)
 - `backend-engineer` (engineering): Implements server-side APIs, services, authentication, business logic, and third-party integrations with clean error handling and tests.

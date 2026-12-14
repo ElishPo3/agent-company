@@ -1,0 +1,32 @@
+{
+  "full": {
+    "description": "All 17 specialized roles across 5 departments.",
+    "agents": "*"
+  },
+  "startup": {
+    "description": "Lean 6-role MVP squad for maximum speed and minimum token usage.",
+    "agents": [
+      "ceo-orchestrator",
+      "product-manager",
+      "backend-engineer",
+      "frontend-engineer",
+      "qa-engineer",
+      "code-reviewer"
+    ]
+  },
+  "enterprise": {
+    "description": "Full 17-role organization with mandatory architecture, security, QA, and documentation gates.",
+    "agents": "*"
+  },
+  "rescue": {
+    "description": "Focused 6-role squad for diagnosing, refactoring, and stabilizing legacy codebases.",
+    "agents": [
+      "ceo-orchestrator",
+      "deep-researcher",
+      "refactoring-specialist",
+      "performance-optimizer",
+      "qa-engineer",
+      "code-reviewer"
+    ]
+  }
+}
