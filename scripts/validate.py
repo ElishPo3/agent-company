@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Validate canonical Agent Company definitions and generated platform adapters."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sync import ADAPTERS_DIR, CORE_DIR, load_agents, load_company_config, load_skills, parse_frontmatter
+
+REQUIRED_AGENT_FIELDS = {
+    "name",
+    "department",
+    "description",
+    "reasoning_tier",
+    "tools_profile",
+    "reports_to",
+    "collaborates_with",
+}
+
+
+def validate() -> list[str]:
+    """Return a list of validation errors (empty means valid)."""
+    errors: list[str] = []
+    config = load_company_config()
+    agents = load_agents()
+    skills = load_skills()
+
+    if not agents:
+        errors.append("No agents found under core/agents/")
+        return errors
+
+    valid_tiers = set(config["platforms"]["codex"]["reasoning_tiers"].keys())
+    valid_profiles = set(config["platforms"]["claude"]["tools_profiles"].keys())
+    seen_names: set[str] = set()
+
+    for agent in agents:
+        m = agent["meta"]
+        path = agent["path"]
+        missing = REQUIRED_AGENT_FIELDS - set(m.keys())
+        if missing:
+            errors.append(f"{path}: missing required fields: {sorted(missing)}")
+            continue
+
+        name = m["name"]
+        if name != path.stem:
+            errors.append(f"{path}: frontmatter name '{name}' does not match filename '{path.stem}'")
+        if name in seen_names:
+            errors.append(f"{path}: duplicate agent name '{name}'")
+        seen_names.add(name)
+
+        if m["reasoning_tier"] not in valid_tiers:
+            errors.append(f"{path}: invalid reasoning_tier '{m['reasoning_tier']}'")
+        if m["tools_profile"] not in valid_profiles:
+            errors.append(f"{path}: invalid tools_profile '{m['tools_profile']}'")
+        if not agent["body"].strip():
+            errors.append(f"{path}: empty system prompt body")
+
+    for agent in agents:
+        m = agent["meta"]
+        for peer in m.get("collaborates_with", []):
+            if peer not in seen_names:
+                errors.append(f"{agent['path']}: unknown collaborator '{peer}'")
+        reports_to = m.get("reports_to")
+        if reports_to not in seen_names and reports_to != "user":
+            errors.append(f"{agent['path']}: unknown reports_to '{reports_to}'")
+
+    for skill_dir in skills:
+        skill_md = skill_dir / "SKILL.md"
+        meta, body = parse_frontmatter(skill_md.read_text(encoding="utf-8"), str(skill_md))
+        if meta.get("name") != skill_dir.name:
+            errors.append(f"{skill_md}: frontmatter name '{meta.get('name')}' != directory '{skill_dir.name}'")
+        if not meta.get("description"):
+            errors.append(f"{skill_md}: missing description")
+        if not body.strip():
+            errors.append(f"{skill_md}: empty skill body")
+
+    # Validate generated adapters
+    ag_rules = ADAPTERS_DIR / "antigravity" / "rules" / "AGENTS.md"
+    if not ag_rules.exists():
+        errors.append("Missing adapters/antigravity/rules/AGENTS.md (run scripts/sync.py)")
+    else:
+        max_bytes = config["platforms"]["antigravity"]["rules_max_bytes"]
+        size = len(ag_rules.read_bytes())
+        if size > max_bytes:
+            errors.append(f"Antigravity rules/AGENTS.md is {size} bytes (exceeds {max_bytes})")
+
+    ag_plugin = ADAPTERS_DIR / "antigravity" / "plugin.json"
+    if not ag_plugin.exists():
+        errors.append("Missing adapters/antigravity/plugin.json")
+    else:
+        json.loads(ag_plugin.read_text(encoding="utf-8"))
+
+    claude_md = ADAPTERS_DIR / "claude" / "CLAUDE.md"
+    if not claude_md.exists():
+        errors.append("Missing adapters/claude/CLAUDE.md")
+    else:
+        line_count = len(claude_md.read_text(encoding="utf-8").splitlines())
+        if line_count > 100:
+            errors.append(f"Claude CLAUDE.md has {line_count} lines (should stay <= 100)")
+
+    for name in seen_names:
+        if not (ADAPTERS_DIR / "antigravity" / "agents" / f"{name}.md").exists():
+            errors.append(f"Missing Antigravity agent: {name}.md")
+        if not (ADAPTERS_DIR / "claude" / ".claude" / "agents" / f"{name}.md").exists():
+            errors.append(f"Missing Claude agent: {name}.md")
+        codex_toml = ADAPTERS_DIR / "codex" / ".codex" / "agents" / f"{name}.toml"
+        if not codex_toml.exists():
+            errors.append(f"Missing Codex agent: {name}.toml")
+        else:
+            toml_text = codex_toml.read_text(encoding="utf-8")
+            if 'developer_instructions = """' not in toml_text or not toml_text.rstrip().endswith('"""'):
+                errors.append(f"Malformed TOML multiline block in {codex_toml}")
+
+    for skill_dir in skills:
+        s = skill_dir.name
+        for expected in (
+            ADAPTERS_DIR / "antigravity" / "skills" / s / "SKILL.md",
+            ADAPTERS_DIR / "claude" / ".claude" / "skills" / s / "SKILL.md",
+            ADAPTERS_DIR / "codex" / ".agents" / "skills" / s / "SKILL.md",
+        ):
+            if not expected.exists():
+                errors.append(f"Missing synced skill file: {expected}")
+
+    return errors
+
+
+def main() -> int:
+    errors = validate()
+    if errors:
+        print("Validation FAILED:", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+    agents = load_agents()
+    skills = load_skills()
+    print(f"Validation PASSED: {len(agents)} agents, {len(skills)} skills, all 3 adapters verified.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

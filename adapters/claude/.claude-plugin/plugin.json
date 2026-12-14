@@ -1,0 +1,9 @@
+{
+  "name": "agent-company",
+  "version": "1.0.0",
+  "description": "Cross-platform multi-agent software company for Antigravity, Claude Code, and OpenAI Codex CLI. Single source of truth compiled into native agents, skills, and rules.",
+  "author": {
+    "name": "ElishPo3"
+  },
+  "repository": "https://github.com/ElishPo3/agent-company"
+}

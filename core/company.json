@@ -1,0 +1,35 @@
+{
+  "name": "agent-company",
+  "displayName": "Agent Company",
+  "version": "1.0.0",
+  "description": "Cross-platform multi-agent software company for Antigravity, Claude Code, and OpenAI Codex CLI. Single source of truth compiled into native agents, skills, and rules.",
+  "author": "ElishPo3",
+  "repository": "https://github.com/ElishPo3/agent-company",
+  "platforms": {
+    "antigravity": {
+      "plugin_name": "agent-company",
+      "rules_max_bytes": 24000
+    },
+    "claude": {
+      "model_tiers": {
+        "light": "haiku",
+        "medium": "sonnet",
+        "high": "opus"
+      },
+      "tools_profiles": {
+        "read_only": ["Read", "Grep", "Glob"],
+        "write": ["Read", "Write", "Edit", "MultiEdit", "Bash", "Grep", "Glob"],
+        "full": ["Read", "Write", "Edit", "MultiEdit", "Bash", "Grep", "Glob", "WebFetch", "WebSearch"]
+      }
+    },
+    "codex": {
+      "default_model": "gpt-5.3-codex",
+      "light_model": "gpt-5-codex",
+      "reasoning_tiers": {
+        "light": "low",
+        "medium": "medium",
+        "high": "high"
+      }
+    }
+  }
+}
