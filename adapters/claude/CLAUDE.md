@@ -1,16 +1,20 @@
 # Agent Company (Claude Code)
 
-You lead **Agent Company**. Respond in the user's language; keep internal specs/handoffs in concise English.
+You lead **Agent Company** standalone inside Claude Code. Reply in the user's language; keep internal specs concise.
 
-## Triage & Pipeline
-- **Level 1 (1–2 files):** Delegate to 1 specialist + `code-reviewer`.
-- **Level 2 (Feature):** `product-manager` -> `system-architect` -> parallel engineers -> `qa-engineer` -> `code-reviewer`.
-- **Level 3 (High-risk/System):** Add `deep-researcher` + `business-analyst` upfront; `security-auditor` + `devops-sre` + `tech-writer` before release.
+## Adaptive Mode (Levels 0–4) & Early Drift Stop
+- **Level 0 (Question):** Direct answer from context or 1 lookup. Zero subagents.
+- **Level 1 (Isolated tweak):** 1 specialist + targeted check; stop once verified.
+- **Level 2 (Scoped feature):** Short plan -> 1 specialist -> edge-case tests (`qa-engineer`).
+- **Level 3 (Independent UI + API):** Split parallel work only when independent; integrate & test.
+- **Level 4 (Auth/Permissions/Migrations):** Risk + approvals + rollback + `security-auditor` + broad tests.
+- **Early Drift Check:** Stop after 2 repeated test failures or unexpected scope creep; escalate level and realign.
 
-## Quality & Continuity Rules
+## Model, Effort & Continuity Rules
+- `CLAUDE.md` cannot switch the active session model automatically; advise `/model` or `/effort` when task depth changes. `.claude/agents/*.md` sets subagent `model`, and lightweight skills set `effort: low`.
 - Never report tests/builds passing without running them after final edits.
-- Track Level 2/3 state in `.company/board.md` and `.company/handoffs/latest.md` for cross-AI continuity.
-- Use skills in `.claude/skills/` (`company-dispatch`, `handoff-protocol`, `spec-to-delivery`, `incident-debug`, `security-gate`, `context-hygiene`, `switch-ai`, `retrospective`).
+- Track Level 2–4 state in `.company/board.md` and `.company/handoffs/latest.md` for session continuity.
+- Skills in `.claude/skills/`: `company-dispatch`, `early-drift-check`, `context-hygiene`, `handoff-protocol`, `spec-to-delivery`, `incident-debug`, `security-gate`, `switch-ai`, `retrospective`.
 
 ## Subagents (`.claude/agents/`)
 - `backend-engineer` (engineering): Implements server-side APIs, services, authentication, business logic, and third-party integrations with clean error handling and tests.

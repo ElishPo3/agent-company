@@ -304,6 +304,21 @@ def _classify_base(text: str) -> dict[str, Any]:
     }
 
 
+def _attach_model_advice(plan: dict[str, Any]) -> dict[str, Any]:
+    """Attach recommended model tier & reasoning effort without claiming auto-switching in main chat."""
+    lvl = plan["final_level"]
+    if lvl <= 1:
+        tier, effort = "light", "low"
+    elif lvl <= 3:
+        tier, effort = "balanced", "medium"
+    else:
+        tier, effort = "frontier", "high"
+    plan["recommended_tier"] = tier
+    plan["recommended_effort"] = effort
+    plan["auto_model_switching"] = "subagents_only_advisory_main_session"
+    return plan
+
+
 def dispatch_task(prompt: str, risk_signal: str = "") -> dict[str, Any]:
     """Classify task level (0-4) and apply dynamic escalation if new risk_signal arises."""
     base = _classify_base(prompt.lower())
@@ -316,13 +331,54 @@ def dispatch_task(prompt: str, risk_signal: str = "") -> dict[str, Any]:
             escalated_plan["final_level"] = escalated_plan["level_num"]
             escalated_plan["escalated"] = True
             escalated_plan["escalation_reason"] = risk_signal.strip()
-            return escalated_plan
+            return _attach_model_advice(escalated_plan)
 
     base["initial_level"] = initial_level
     base["final_level"] = initial_level
     base["escalated"] = False
     base["escalation_reason"] = ""
-    return base
+    return _attach_model_advice(base)
+
+
+def assess_drift(planned_files: list[str], actual_files: list[str], failed_attempts: int = 0) -> dict[str, Any]:
+    """Detect scope creep, unexpected sensitive touches, or repeated failures early."""
+    planned_set = {p.strip().replace("\\", "/") for p in planned_files if p.strip()}
+    actual_set = {a.strip().replace("\\", "/") for a in actual_files if a.strip()}
+    unplanned = sorted(actual_set - planned_set) if planned_set else []
+
+    sensitive_markers = ("auth", "permission", "rbac", "migration", "schema", ".env", "secret", "billing", "payment")
+    unexpected_sensitive = [f for f in unplanned if any(m in f.lower() for m in sensitive_markers)]
+
+    reasons: list[str] = []
+    if failed_attempts >= 2:
+        reasons.append(f"Repeated failures ({failed_attempts} >= 2): stop editing and isolate root cause.")
+    if unexpected_sensitive:
+        reasons.append(f"Unexpected sensitive files touched ({', '.join(unexpected_sensitive)}): escalate to Level 4.")
+    elif unplanned:
+        reasons.append(f"Scope drift beyond planned files ({', '.join(unplanned)}): verify intent before continuing.")
+
+    return {
+        "drift_detected": bool(reasons),
+        "action": "stop_and_realign" if reasons else "continue",
+        "escalate_to_level": 4 if unexpected_sensitive else None,
+        "unplanned_files": unplanned,
+        "unexpected_sensitive_files": unexpected_sensitive,
+        "failed_attempts": failed_attempts,
+        "reasons": reasons,
+    }
+
+
+def cmd_drift_check(args: argparse.Namespace) -> int:
+    planned = [x.strip() for x in args.planned_files.split(",") if x.strip()]
+    actual = [x.strip() for x in args.actual_files.split(",") if x.strip()]
+    res = assess_drift(planned, actual, failed_attempts=args.failed_attempts)
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        print(f"Action: {res['action']} (drift_detected={res['drift_detected']})")
+        for r in res["reasons"]:
+            print(f"  - {r}")
+    return 1 if res["drift_detected"] else 0
 
 
 def cmd_dispatch(args: argparse.Namespace) -> int:
@@ -335,11 +391,12 @@ def cmd_dispatch(args: argparse.Namespace) -> int:
             if result["escalated"]
             else f"{result['final_level']}"
         )
-        print(f"Level:    {result['level']} [Adaptive: {lvl_note}]")
-        print(f"Skill:    {result['primary_skill']}")
-        print(f"Parallel: {result['parallel_allowed']}")
-        print(f"Agents:   {' -> '.join(result['agents']) if result['agents'] else 'direct-answer (0 subagents)'}")
-        print(f"Reason:   {result['rationale']}")
+        print(f"Level:       {result['level']} [Adaptive: {lvl_note}]")
+        print(f"Skill:       {result['primary_skill']}")
+        print(f"ModelHint:   tier={result['recommended_tier']}, effort={result['recommended_effort']} ({result['auto_model_switching']})")
+        print(f"Parallel:    {result['parallel_allowed']}")
+        print(f"Agents:      {' -> '.join(result['agents']) if result['agents'] else 'direct-answer (0 subagents)'}")
+        print(f"Reason:      {result['rationale']}")
     return 0
 
 
@@ -589,6 +646,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_disp.add_argument("--risk-signal", default="", help="Newly discovered risk/dependency to test escalation")
     p_disp.add_argument("--json", action="store_true", help="Output JSON")
     p_disp.set_defaults(func=cmd_dispatch)
+
+    p_drift = sub.add_parser("drift-check", help="Check for scope creep, unexpected sensitive files, or repeated failures")
+    p_drift.add_argument("--planned-files", default="", help="Comma-separated planned file paths")
+    p_drift.add_argument("--actual-files", default="", help="Comma-separated modified file paths")
+    p_drift.add_argument("--failed-attempts", type=int, default=0, help="Consecutive failed attempts")
+    p_drift.add_argument("--json", action="store_true", help="Output JSON")
+    p_drift.set_defaults(func=cmd_drift_check)
 
     p_ho = sub.add_parser("handoff", help="Write standardized 300-500 token handoff packet to .company/handoffs/")
     p_ho.add_argument("--project", default=".", help="Target project directory")

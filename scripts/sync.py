@@ -253,9 +253,9 @@ def build_antigravity(
         "author": config["author"],
         "repository": config["repository"],
         "suggestedPrompts": [
-            "Act as ceo-orchestrator and deliver this feature using PM, Architect, Engineers, and QA",
+            "Act as ceo-orchestrator and deliver this feature using adaptive Levels 0-4",
             "Run code-reviewer and security-auditor on the current changes",
-            "Package current progress using switch-ai so I can continue in Claude Code or Codex",
+            "Use early-drift-check to review scope creep or repeated test failures",
         ],
     }
     (out / "plugin.json").write_text(json.dumps(plugin_manifest, indent=2) + "\n", encoding="utf-8")
@@ -310,17 +310,21 @@ def build_claude(out: Path, config: dict[str, Any], agents: list[dict[str, Any]]
         [
             "# Agent Company (Claude Code)",
             "",
-            "You lead **Agent Company**. Respond in the user's language; keep internal specs/handoffs in concise English.",
+            "You lead **Agent Company** standalone inside Claude Code. Reply in the user's language; keep internal specs concise.",
             "",
-            "## Triage & Pipeline",
-            "- **Level 1 (1–2 files):** Delegate to 1 specialist + `code-reviewer`.",
-            "- **Level 2 (Feature):** `product-manager` -> `system-architect` -> parallel engineers -> `qa-engineer` -> `code-reviewer`.",
-            "- **Level 3 (High-risk/System):** Add `deep-researcher` + `business-analyst` upfront; `security-auditor` + `devops-sre` + `tech-writer` before release.",
+            "## Adaptive Mode (Levels 0–4) & Early Drift Stop",
+            "- **Level 0 (Question):** Direct answer from context or 1 lookup. Zero subagents.",
+            "- **Level 1 (Isolated tweak):** 1 specialist + targeted check; stop once verified.",
+            "- **Level 2 (Scoped feature):** Short plan -> 1 specialist -> edge-case tests (`qa-engineer`).",
+            "- **Level 3 (Independent UI + API):** Split parallel work only when independent; integrate & test.",
+            "- **Level 4 (Auth/Permissions/Migrations):** Risk + approvals + rollback + `security-auditor` + broad tests.",
+            "- **Early Drift Check:** Stop after 2 repeated test failures or unexpected scope creep; escalate level and realign.",
             "",
-            "## Quality & Continuity Rules",
+            "## Model, Effort & Continuity Rules",
+            "- `CLAUDE.md` cannot switch the active session model automatically; advise `/model` or `/effort` when task depth changes. `.claude/agents/*.md` sets subagent `model`, and lightweight skills set `effort: low`.",
             "- Never report tests/builds passing without running them after final edits.",
-            "- Track Level 2/3 state in `.company/board.md` and `.company/handoffs/latest.md` for cross-AI continuity.",
-            "- Use skills in `.claude/skills/` (`company-dispatch`, `handoff-protocol`, `spec-to-delivery`, `incident-debug`, `security-gate`, `context-hygiene`, `switch-ai`, `retrospective`).",
+            "- Track Level 2–4 state in `.company/board.md` and `.company/handoffs/latest.md` for session continuity.",
+            "- Skills in `.claude/skills/`: `company-dispatch`, `early-drift-check`, `context-hygiene`, `handoff-protocol`, `spec-to-delivery`, `incident-debug`, `security-gate`, `switch-ai`, `retrospective`.",
             "",
             "## Subagents (`.claude/agents/`)",
             *roster_lines,
@@ -329,6 +333,25 @@ def build_claude(out: Path, config: dict[str, Any], agents: list[dict[str, Any]]
     )
     (out / "CLAUDE.md").write_text(claude_md, encoding="utf-8")
     copy_skills(skills, out / ".claude" / "skills")
+    claude_skill_overrides = {
+        "context-hygiene": ("low", "Read, Grep, Glob"),
+        "company-dispatch": ("low", "Read, Grep, Glob"),
+        "early-drift-check": ("low", "Bash, Read, Grep, Glob"),
+    }
+    for skill_name, (effort, tools) in claude_skill_overrides.items():
+        skill_file = out / ".claude" / "skills" / skill_name / "SKILL.md"
+        if skill_file.exists():
+            meta, body = parse_frontmatter(skill_file.read_text(encoding="utf-8"), str(skill_file))
+            updated = (
+                "---\n"
+                f"name: {meta['name']}\n"
+                f"description: {meta['description']}\n"
+                f"effort: {effort}\n"
+                f"allowed-tools: {tools}\n"
+                "---\n\n"
+                + body
+            )
+            skill_file.write_text(updated, encoding="utf-8")
 
 
 def build_codex(out: Path, config: dict[str, Any], constitution: str, agents: list[dict[str, Any]], skills: list[Path]) -> None:

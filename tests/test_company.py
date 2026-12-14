@@ -25,7 +25,7 @@ class TestAgentCompany(unittest.TestCase):
     def test_sync_check_and_validate_succeed(self) -> None:
         counts, _ = sync.sync_all(check_only=False)
         self.assertEqual(counts["agents"], 17)
-        self.assertEqual(counts["skills"], 8)
+        self.assertEqual(counts["skills"], 9)
         self.assertEqual(counts["packs"], 3)
 
         _, diffs = sync.sync_all(check_only=True)
@@ -137,6 +137,72 @@ class TestAgentCompany(unittest.TestCase):
         self.assertTrue(esc["escalated"])
         self.assertEqual(esc["initial_level"], 1)
         self.assertEqual(esc["final_level"], 4)
+        self.assertEqual(esc["recommended_tier"], "frontier")
+        self.assertEqual(esc["recommended_effort"], "high")
+        self.assertEqual(esc["auto_model_switching"], "subagents_only_advisory_main_session")
+
+    def test_early_drift_detection(self) -> None:
+        clean = company.assess_drift(["src/tasks.py"], ["src/tasks.py"], failed_attempts=1)
+        self.assertFalse(clean["drift_detected"])
+
+        retry_stop = company.assess_drift(["src/tasks.py"], ["src/tasks.py"], failed_attempts=2)
+        self.assertTrue(retry_stop["drift_detected"])
+        self.assertEqual(retry_stop["action"], "stop_and_realign")
+
+        sens = company.assess_drift(["src/tasks.py"], ["src/tasks.py", "src/auth_permissions.py"], failed_attempts=0)
+        self.assertTrue(sens["drift_detected"])
+        self.assertEqual(sens["escalate_to_level"], 4)
+
+    def test_standalone_single_platform_installs_are_isolated(self) -> None:
+        import shutil
+        import subprocess
+
+        ps_exe = shutil.which("powershell") or shutil.which("pwsh")
+        if not ps_exe:
+            self.skipTest("PowerShell not available")
+
+        for plat in ("codex", "antigravity", "claude"):
+            with self.subTest(platform=plat):
+                with tempfile.TemporaryDirectory() as tmp:
+                    proj = Path(tmp)
+                    subprocess.run(
+                        [
+                            ps_exe,
+                            "-NoProfile",
+                            "-ExecutionPolicy",
+                            "Bypass",
+                            "-File",
+                            str(ROOT / "install.ps1"),
+                            "-Target",
+                            plat,
+                            "-Scope",
+                            "project",
+                            "-ProjectPath",
+                            str(proj),
+                        ],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    )
+                    if plat == "codex":
+                        self.assertTrue((proj / "AGENTS.md").exists())
+                        self.assertTrue((proj / ".codex" / "config.toml").exists())
+                        self.assertTrue((proj / ".agents" / "skills" / "early-drift-check" / "SKILL.md").exists())
+                        self.assertFalse((proj / ".claude").exists())
+                        self.assertFalse((proj / ".agents" / "plugins").exists())
+                    elif plat == "antigravity":
+                        ag_root = proj / ".agents" / "plugins" / "agent-company"
+                        self.assertTrue((ag_root / "plugin.json").exists())
+                        self.assertTrue((ag_root / "rules" / "AGENTS.md").exists())
+                        self.assertTrue((ag_root / "skills" / "early-drift-check" / "SKILL.md").exists())
+                        self.assertFalse((proj / ".claude").exists())
+                        self.assertFalse((proj / ".codex").exists())
+                    elif plat == "claude":
+                        self.assertTrue((proj / "CLAUDE.md").exists())
+                        self.assertTrue((proj / ".claude" / "agents" / "backend-engineer.md").exists())
+                        self.assertTrue((proj / ".claude" / "skills" / "early-drift-check" / "SKILL.md").exists())
+                        self.assertFalse((proj / ".codex").exists())
+                        self.assertFalse((proj / ".agents").exists())
 
 
 if __name__ == "__main__":

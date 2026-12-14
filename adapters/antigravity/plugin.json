@@ -7,8 +7,8 @@
   "author": "ElishPo3",
   "repository": "https://github.com/ElishPo3/agent-company",
   "suggestedPrompts": [
-    "Act as ceo-orchestrator and deliver this feature using PM, Architect, Engineers, and QA",
+    "Act as ceo-orchestrator and deliver this feature using adaptive Levels 0-4",
     "Run code-reviewer and security-auditor on the current changes",
-    "Package current progress using switch-ai so I can continue in Claude Code or Codex"
+    "Use early-drift-check to review scope creep or repeated test failures"
   ]
 }

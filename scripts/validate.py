@@ -124,9 +124,33 @@ def validate() -> list[str]:
     if not claude_md.exists():
         errors.append("Missing adapters/claude/CLAUDE.md")
     else:
-        line_count = len(claude_md.read_text(encoding="utf-8").splitlines())
+        claude_text = claude_md.read_text(encoding="utf-8")
+        line_count = len(claude_text.splitlines())
         if line_count > 100:
             errors.append(f"Claude CLAUDE.md has {line_count} lines (should stay <= 100)")
+        if "Level 0" not in claude_text or "Level 4" not in claude_text or "early-drift-check" not in claude_text:
+            errors.append("Claude CLAUDE.md missing Adaptive Levels 0-4 or early-drift-check rule")
+
+    for skill_dir in skills:
+        s = skill_dir.name
+        ag_skill = ADAPTERS_DIR / "antigravity" / "skills" / s / "SKILL.md"
+        cl_skill = ADAPTERS_DIR / "claude" / ".claude" / "skills" / s / "SKILL.md"
+        cx_skill = ADAPTERS_DIR / "codex" / ".agents" / "skills" / s / "SKILL.md"
+        for expected in (ag_skill, cl_skill, cx_skill):
+            if not expected.exists():
+                errors.append(f"Missing synced skill file: {expected}")
+        if ag_skill.exists():
+            ag_meta, _ = parse_frontmatter(ag_skill.read_text(encoding="utf-8"), str(ag_skill))
+            if set(ag_meta.keys()) != {"name", "description"}:
+                errors.append(f"Antigravity skill {s} has unsupported frontmatter keys: {set(ag_meta.keys())}")
+        if cx_skill.exists():
+            cx_meta, _ = parse_frontmatter(cx_skill.read_text(encoding="utf-8"), str(cx_skill))
+            if set(cx_meta.keys()) != {"name", "description"}:
+                errors.append(f"Codex skill {s} has unsupported frontmatter keys: {set(cx_meta.keys())}")
+        if cl_skill.exists() and s in ("context-hygiene", "company-dispatch", "early-drift-check"):
+            cl_meta, _ = parse_frontmatter(cl_skill.read_text(encoding="utf-8"), str(cl_skill))
+            if cl_meta.get("effort") != "low" or "allowed-tools" not in cl_meta:
+                errors.append(f"Claude skill {s} expected effort=low and allowed-tools")
 
     for agent in agents:
         name = agent["meta"]["name"]
@@ -141,16 +165,6 @@ def validate() -> list[str]:
             toml_text = codex_toml.read_text(encoding="utf-8")
             if 'developer_instructions = """' not in toml_text or not toml_text.rstrip().endswith('"""'):
                 errors.append(f"Malformed TOML multiline block in {codex_toml}")
-
-    for skill_dir in skills:
-        s = skill_dir.name
-        for expected in (
-            ADAPTERS_DIR / "antigravity" / "skills" / s / "SKILL.md",
-            ADAPTERS_DIR / "claude" / ".claude" / "skills" / s / "SKILL.md",
-            ADAPTERS_DIR / "codex" / ".agents" / "skills" / s / "SKILL.md",
-        ):
-            if not expected.exists():
-                errors.append(f"Missing synced skill file: {expected}")
 
     return errors
 

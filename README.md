@@ -6,7 +6,7 @@ A cross-platform **multi-agent software & product company** built from a single 
 - **Claude Code** (`CLAUDE.md`, `.claude/agents/*.md`, `.claude/skills/*/SKILL.md`, `.claude/settings.json`, `.claude-plugin/plugin.json`)
 - **OpenAI Codex CLI** (`AGENTS.md`, `.codex/config.toml`, `.codex/agents/*.toml`, `.agents/skills/*/SKILL.md`)
 
-Whoever on your team uses Antigravity, Claude Code, or Codex CLI gets the **exact same specialized company roles, operating SOP skills, quality gates, safety guards, and cross-AI continuity state**.
+Whoever on your team uses **Antigravity alone**, **Claude Code alone**, or **Codex CLI alone** gets the **exact same specialized company roles, operating SOP skills, quality gates, safety guards, and early drift checks** — with zero cross-environment coupling required.
 
 ---
 
@@ -24,13 +24,16 @@ flowchart LR
 ```
 
 ### Key Features
-1. **Single Source of Truth (`core/`):** 17 specialized roles across 5 departments + 8 SOP skills compiled cleanly into all 3 platforms.
-2. **Token & Limit Protection:** Tiered reasoning (`light`/`medium`/`high` mapped to `haiku`/`sonnet`/`opus` in Claude and `low`/`medium`/`high` in Codex) + read-only isolation for auditors/researchers.
-3. **Cross-AI Continuity (`switch-ai` + `.company/`):** Hit a 5-hour or rate limit in Codex? Run `switch-ai` / `company.py handoff`, then open Claude Code or Antigravity in the same repo and continue right where you left off.
-4. **Company Profiles (`-Profile`):** Choose `full` (17 roles), `startup` (6 fast MVP roles), `enterprise` (full governance), or `rescue` (6 legacy cleanup roles).
-5. **Specialization Packs (`-Packs`):** Add optional domain squads: `ai-ml` (`llm-engineer`, `eval-engineer`, `rag-eval`), `mobile` (`mobile-engineer`), `3d-creative` (`3d-webgl-engineer`).
-6. **Project Stack Scanner & Kanban Dashboard (`scripts/company.py`):** Auto-detects stack and test/build commands into `.company/project-profile.md`, logs architectural memory (`.company/memory/`), and serves a live local HTML Kanban dashboard.
-7. **Cross-AI Council (`scripts/council.py`):** Request second-opinion reviews across installed AI CLIs (`codex`, `claude`, `gemini`).
+1. **Single Source of Truth (`core/`):** 17 specialized roles across 5 departments + 9 SOP skills compiled cleanly into standalone bundles for all 3 platforms.
+2. **Task-Matched Model & Reasoning Guidance (Automatic vs. Advisory):**
+   - **Codex CLI:** `.codex/agents/*.toml` pins subagent `model` and `model_reasoning_effort` (`low`/`medium`/`high`); main-session `AGENTS.md`/`SKILL.md` **advises** the user (cannot auto-switch active session model).
+   - **Antigravity:** Parent `invoke_subagent` selects `Model` (`flash`/`pro`/`inherit`); `SKILL.md`/`AGENTS.md` **advises** the user (cannot auto-switch active chat model).
+   - **Claude Code:** `.claude/agents/*.md` pins subagent `model` (`haiku`/`sonnet`/`opus`), and lightweight skills (`context-hygiene`, `company-dispatch`, `early-drift-check`) use Claude-native `effort: low` + `allowed-tools`; `CLAUDE.md` **advises** `/model` or `/effort` for the main session.
+3. **Lean Work & Early Drift Detection (`early-drift-check` + `company.py drift-check`):** Adaptive Levels 0–4 prevent over-engineering trivial work, while a 2-failure circuit breaker and scope-drift checker catch wrong-direction edits early.
+4. **Optional Continuity (`switch-ai` + `.company/`):** Works standalone across fresh sessions inside one environment (and remains portable if you ever switch tools).
+5. **Company Profiles (`-Profile`):** Choose `full` (17 roles), `startup` (6 fast MVP roles), `enterprise` (full governance), or `rescue` (6 legacy cleanup roles).
+6. **Specialization Packs (`-Packs`):** Add optional domain squads: `ai-ml` (`llm-engineer`, `eval-engineer`, `rag-eval`), `mobile` (`mobile-engineer`), `3d-creative` (`3d-webgl-engineer`).
+7. **Project Stack Scanner & Kanban Dashboard (`scripts/company.py`):** Auto-detects stack and test/build commands into `.company/project-profile.md`, logs architectural memory (`.company/memory/`), and serves a live local HTML Kanban dashboard.
 8. **Safety Hooks & MCP Presets:** Optional `PreToolUse` safety guard (`hooks/safety_guard.py`) and ready-to-use MCP templates (`github`, `postgres`, `playwright`, `context7`).
 
 ---
@@ -56,7 +59,12 @@ flowchart LR
 git clone https://github.com/ElishPo3/agent-company.git
 cd agent-company
 
-# Full company + project stack scanner + AI-ML pack + safety hooks
+# Install for a single environment only (no cross-tool dependency):
+.\install.ps1 -Target codex -Scope project -ProjectPath "C:\path\to\your-project"
+.\install.ps1 -Target antigravity -Scope project -ProjectPath "C:\path\to\your-project"
+.\install.ps1 -Target claude -Scope project -ProjectPath "C:\path\to\your-project"
+
+# Or install all 3 + project stack scanner + AI-ML pack + safety hooks
 .\install.ps1 -Target all -Scope project -ProjectPath "C:\path\to\your-project" -Profile full -Packs ai-ml -WithHooks -InitWorkspace
 
 # Lean 6-role startup profile globally across all 3 platforms
