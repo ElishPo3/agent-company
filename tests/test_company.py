@@ -25,7 +25,7 @@ class TestAgentCompany(unittest.TestCase):
     def test_sync_check_and_validate_succeed(self) -> None:
         counts, _ = sync.sync_all(check_only=False)
         self.assertEqual(counts["agents"], 17)
-        self.assertEqual(counts["skills"], 9)
+        self.assertEqual(counts["skills"], 10)
         self.assertEqual(counts["packs"], 3)
 
         _, diffs = sync.sync_all(check_only=True)

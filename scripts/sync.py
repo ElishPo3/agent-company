@@ -224,24 +224,29 @@ def build_antigravity(
         shutil.copy2(logo_src, out / "assets" / "logo.svg")
 
     guard_src = HOOKS_DIR / "safety_guard.py"
+    telem_src = HOOKS_DIR / "telemetry_logger.py"
+    hooks_json: dict[str, Any] = {}
     if guard_src.exists():
         shutil.copy2(guard_src, out / "hooks" / "safety_guard.py")
-        hooks_json = {
-            "agent-company-safety-guard": {
-                "PreToolUse": [
-                    {
-                        "matcher": "run_command",
-                        "hooks": [
-                            {
-                                "type": "command",
-                                "command": "python hooks/safety_guard.py",
-                                "timeout": 10,
-                            }
-                        ],
-                    }
-                ]
-            }
+        hooks_json["agent-company-safety-guard"] = {
+            "PreToolUse": [
+                {
+                    "matcher": "run_command",
+                    "hooks": [{"type": "command", "command": "python hooks/safety_guard.py", "timeout": 10}],
+                }
+            ]
         }
+    if telem_src.exists():
+        shutil.copy2(telem_src, out / "hooks" / "telemetry_logger.py")
+        hooks_json["agent-company-telemetry"] = {
+            "PostToolUse": [
+                {
+                    "matcher": "run_command|write_to_file|edit_file",
+                    "hooks": [{"type": "command", "command": "python hooks/telemetry_logger.py", "timeout": 5}],
+                }
+            ]
+        }
+    if hooks_json:
         (out / "hooks.json").write_text(json.dumps(hooks_json, indent=2) + "\n", encoding="utf-8")
 
     plugin_manifest = {
@@ -286,24 +291,26 @@ def build_claude(out: Path, config: dict[str, Any], agents: list[dict[str, Any]]
     (out / ".claude-plugin" / "plugin.json").write_text(json.dumps(plugin_manifest, indent=2) + "\n", encoding="utf-8")
 
     guard_src = HOOKS_DIR / "safety_guard.py"
+    telem_src = HOOKS_DIR / "telemetry_logger.py"
+    claude_hooks: dict[str, Any] = {}
     if guard_src.exists():
         shutil.copy2(guard_src, out / ".claude" / "hooks" / "safety_guard.py")
-        settings_json = {
-            "hooks": {
-                "PreToolUse": [
-                    {
-                        "matcher": "Bash",
-                        "hooks": [
-                            {
-                                "type": "command",
-                                "command": "python .claude/hooks/safety_guard.py",
-                            }
-                        ],
-                    }
-                ]
+        claude_hooks["PreToolUse"] = [
+            {
+                "matcher": "Bash",
+                "hooks": [{"type": "command", "command": "python .claude/hooks/safety_guard.py"}],
             }
-        }
-        (out / ".claude" / "settings.json").write_text(json.dumps(settings_json, indent=2) + "\n", encoding="utf-8")
+        ]
+    if telem_src.exists():
+        shutil.copy2(telem_src, out / ".claude" / "hooks" / "telemetry_logger.py")
+        claude_hooks["PostToolUse"] = [
+            {
+                "matcher": "Bash|Write|Edit",
+                "hooks": [{"type": "command", "command": "python .claude/hooks/telemetry_logger.py"}],
+            }
+        ]
+    if claude_hooks:
+        (out / ".claude" / "settings.json").write_text(json.dumps({"hooks": claude_hooks}, indent=2) + "\n", encoding="utf-8")
 
     roster_lines = [f"- `{a['meta']['name']}` ({a['meta']['department']}): {a['meta']['description']}" for a in agents]
     claude_md = "\n".join(

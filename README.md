@@ -106,7 +106,18 @@ python scripts/company.py dashboard --project /path/to/your-project --port 8765
 python scripts/company.py new-agent --name billing-specialist --department engineering \
   --description "Owns Stripe webhooks, idempotency, and invoicing."
 
-# 7. Cross-AI second-opinion review on current git diff
+# 7. Check early drift / scope creep / repeated failures
+python scripts/company.py drift-check --planned-files "src/tasks.py" --actual-files "src/tasks.py,src/auth.py" --failed-attempts 2
+
+# 8. Build 3-tier memory snapshot (Current State + Task Context + Indexed Archive) & resume prompt
+python scripts/company.py compact --project . --query "auth"
+
+# 9. Parallel git worktree isolation with file ownership claims, TTL recovery & safe merge
+python scripts/company.py worktree create --project . --role backend-engineer --files "src/api.py"
+python scripts/company.py worktree merge --project . --role backend-engineer --test-cmd "pytest"
+python scripts/company.py worktree recover --project .
+
+# 10. Cross-AI second-opinion review on current git diff
 python scripts/council.py detect
 python scripts/council.py review --providers codex,claude --role security-auditor
 ```

@@ -12,5 +12,19 @@
         ]
       }
     ]
+  },
+  "agent-company-telemetry": {
+    "PostToolUse": [
+      {
+        "matcher": "run_command|write_to_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/telemetry_logger.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
   }
 }
