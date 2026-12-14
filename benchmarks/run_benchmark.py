@@ -161,13 +161,23 @@ def probe_context_cache(work_dir: Path, cache_state: str, query_term: str = "lis
 
 def stage_frozen_v11_dispatch(prompt: str) -> dict[str, Any]:
     """Inspect frozen v1.1 (commit f0bbdd7) routing behavior via git show without altering working tree."""
-    code = subprocess.run(
+    proc = subprocess.run(
         ["git", "show", f"{V11_COMMIT}:scripts/company.py"],
         cwd=str(ROOT),
         capture_output=True,
         text=True,
-        check=True,
-    ).stdout
+    )
+    if proc.returncode != 0:
+        # Handle shallow clones by fetching the baseline commit once if origin exists
+        subprocess.run(["git", "fetch", "--depth=1", "origin", V11_COMMIT], cwd=str(ROOT), capture_output=True, text=True)
+        proc = subprocess.run(
+            ["git", "show", f"{V11_COMMIT}:scripts/company.py"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    code = proc.stdout
     ns: dict[str, Any] = {"__name__": "frozen_v11", "__file__": str(ROOT / "scripts" / "company.py")}
     exec(compile(code, "v11_company.py", "exec"), ns)
     return ns["dispatch_task"](prompt)
